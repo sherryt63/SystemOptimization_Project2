@@ -1,0 +1,7 @@
+services:
+  db:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/mysql
+        tmpfs:
+          size: 1610612736

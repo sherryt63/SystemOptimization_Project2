@@ -1,0 +1,9 @@
+mysql_version=8.4.13
+image_id=sha256:dc92031b0b5254a8d28f37a56768109e85f13fbb31d8a4a5b58136e25d90e119
+sample_rows=98821
+matching_trips=1076
+SELECT COUNT(*) FROM trips_pilot WHERE pu_location_id = 132 AND pickup_at >= '2024-01-15' AND pickup_at < '2024-01-22'
+-> Aggregate: count(0)  (cost=9992 rows=1) (actual time=31.1..31.1 rows=1 loops=1)
+    -> Filter: ((trips_pilot.pu_location_id = 132) and (trips_pilot.pickup_at >= TIMESTAMP'2024-01-15 00:00:00') and (trips_pilot.pickup_at < TIMESTAMP'2024-01-22 00:00:00'))  (cost=9882 rows=1098) (actual time=14.1..31 rows=1076 loops=1)
+        -> Table scan on trips_pilot  (cost=9882 rows=98821) (actual time=1.76..21.8 rows=98821 loops=1)
+

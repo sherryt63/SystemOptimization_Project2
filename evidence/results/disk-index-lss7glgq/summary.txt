@@ -1,0 +1,3 @@
+baseline: n=100  P50=22.471 ms  P95=27.524 ms
+indexed: n=100  P50=0.578 ms  P95=0.872 ms
+P50 speedup = 38.89x

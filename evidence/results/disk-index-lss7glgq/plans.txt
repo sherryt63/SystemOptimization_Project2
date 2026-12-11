@@ -1,0 +1,12 @@
+baseline
+SELECT COUNT(*) FROM trips_pilot WHERE pu_location_id = 132 AND pickup_at >= '2024-01-15' AND pickup_at < '2024-01-22'
+-> Aggregate: count(0)  (cost=10106 rows=1) (actual time=27.4..27.4 rows=1 loops=1)
+    -> Filter: ((trips_pilot.pu_location_id = 132) and (trips_pilot.pickup_at >= TIMESTAMP'2024-01-15 00:00:00') and (trips_pilot.pickup_at < TIMESTAMP'2024-01-22 00:00:00'))  (cost=9996 rows=1104) (actual time=12.3..27.3 rows=1076 loops=1)
+        -> Table scan on trips_pilot  (cost=9996 rows=99395) (actual time=1.68..19.6 rows=98821 loops=1)
+
+indexed
+SELECT COUNT(*) FROM trips_pilot_indexed WHERE pu_location_id = 132 AND pickup_at >= '2024-01-15' AND pickup_at < '2024-01-22'
+-> Aggregate: count(0)  (cost=323 rows=1) (actual time=0.561..0.561 rows=1 loops=1)
+    -> Filter: ((trips_pilot_indexed.pu_location_id = 132) and (trips_pilot_indexed.pickup_at >= TIMESTAMP'2024-01-15 00:00:00') and (trips_pilot_indexed.pickup_at < TIMESTAMP'2024-01-22 00:00:00'))  (cost=216 rows=1076) (actual time=0.119..0.497 rows=1076 loops=1)
+        -> Covering index range scan on trips_pilot_indexed using idx_zone_pickup over (pu_location_id = 132 AND '2024-01-15 00:00:00' <= pickup_at < '2024-01-22 00:00:00')  (cost=216 rows=1076) (actual time=0.105..0.309 rows=1076 loops=1)
+

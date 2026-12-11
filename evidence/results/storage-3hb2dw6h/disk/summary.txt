@@ -1,0 +1,4 @@
+baseline: n=100  P50=10.934 ms  P95=12.782 ms
+indexed: n=100  P50=0.303 ms  P95=0.469 ms
+P50 speedup = 36.11x
+Innodb_buffer_pool_reads (warmups + timed rounds): 1396 -> 1399 (delta=3)

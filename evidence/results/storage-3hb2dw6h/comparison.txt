@@ -1,0 +1,2 @@
+baseline: disk P50 / tmpfs P50 = 1.010x
+indexed: disk P50 / tmpfs P50 = 1.007x

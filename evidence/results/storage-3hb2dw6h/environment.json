@@ -1,0 +1,32 @@
+{
+  "disk": {
+    "image": "sha256:dc92031b0b5254a8d28f37a56768109e85f13fbb31d8a4a5b58136e25d90e119",
+    "filesystem": "ext2/ext3",
+    "version_and_pool_bytes": "8.4.13\t134217728",
+    "datadir_mount": [
+      {
+        "Type": "bind",
+        "Source": "/home/sherry/taxi-mysql-bench/var/mysql-disk",
+        "Destination": "/var/lib/mysql",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      }
+    ]
+  },
+  "tmpfs": {
+    "image": "sha256:dc92031b0b5254a8d28f37a56768109e85f13fbb31d8a4a5b58136e25d90e119",
+    "filesystem": "tmpfs",
+    "version_and_pool_bytes": "8.4.13\t134217728",
+    "datadir_mount": [
+      {
+        "Type": "tmpfs",
+        "Source": "",
+        "Destination": "/var/lib/mysql",
+        "Mode": "",
+        "RW": true,
+        "Propagation": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+mysql-root-password
+/var/
+/results/
+.venv*/
+__pycache__/
+*.pyc

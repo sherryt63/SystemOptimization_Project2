@@ -1,0 +1,10 @@
+baseline
+-> Aggregate: count(0)  (cost=10106 rows=1)
+    -> Filter: ((trips_pilot.pu_location_id = 132) and (trips_pilot.pickup_at >= TIMESTAMP'2024-01-15 00:00:00') and (trips_pilot.pickup_at < TIMESTAMP'2024-01-22 00:00:00'))  (cost=9996 rows=1104)
+        -> Table scan on trips_pilot  (cost=9996 rows=99395)
+
+indexed
+-> Aggregate: count(0)  (cost=323 rows=1)
+    -> Filter: ((trips_pilot_indexed.pu_location_id = 132) and (trips_pilot_indexed.pickup_at >= TIMESTAMP'2024-01-15 00:00:00') and (trips_pilot_indexed.pickup_at < TIMESTAMP'2024-01-22 00:00:00'))  (cost=216 rows=1076)
+        -> Covering index range scan on trips_pilot_indexed using idx_zone_pickup over (pu_location_id = 132 AND '2024-01-15 00:00:00' <= pickup_at < '2024-01-22 00:00:00')  (cost=216 rows=1076)
+

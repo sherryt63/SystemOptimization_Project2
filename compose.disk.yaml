@@ -1,0 +1,19 @@
+services:
+  db:
+    image: mysql:8.4
+    pull_policy: never
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: taxi
+    secrets:
+      - mysql_root_password
+    volumes:
+      - ./var/mysql-disk:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+secrets:
+  mysql_root_password:
+    file: ./mysql-root-password

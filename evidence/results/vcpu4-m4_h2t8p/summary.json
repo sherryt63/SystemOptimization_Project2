@@ -1,0 +1,90 @@
+[
+  {
+    "group": "baseline",
+    "clients": 1,
+    "qps": 60.66392766491773,
+    "p50_ms": 16.136622000000003,
+    "p95_ms": 23.522672,
+    "guest_cpu_pct": 25.948519565540842,
+    "guest_iowait_pct": 0.007439369141496801,
+    "mysqld_cpu_pct": 24.518831115544753,
+    "driver_cpu_pct": 0.5025129001666676
+  },
+  {
+    "group": "baseline",
+    "clients": 2,
+    "qps": 102.35020012839983,
+    "p50_ms": 18.149420499999998,
+    "p95_ms": 30.964966,
+    "guest_cpu_pct": 50.932371954251614,
+    "guest_iowait_pct": 0.011811953697141508,
+    "mysqld_cpu_pct": 48.476413146751874,
+    "driver_cpu_pct": 0.8638243933297947
+  },
+  {
+    "group": "baseline",
+    "clients": 4,
+    "qps": 245.35635530928084,
+    "p50_ms": 14.2121385,
+    "p95_ms": 22.90434,
+    "guest_cpu_pct": 96.02964531498147,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 91.55937233648334,
+    "driver_cpu_pct": 1.1221407832617587
+  },
+  {
+    "group": "baseline",
+    "clients": 8,
+    "qps": 233.15628524669773,
+    "p50_ms": 29.497462499999997,
+    "p95_ms": 47.335565,
+    "guest_cpu_pct": 98.79044451164197,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 96.72917476802205,
+    "driver_cpu_pct": 1.1142361927039128
+  },
+  {
+    "group": "indexed",
+    "clients": 1,
+    "qps": 991.011617536285,
+    "p50_ms": 0.9458435000000001,
+    "p95_ms": 1.585787,
+    "guest_cpu_pct": 26.463414634146343,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 17.42012608950501,
+    "driver_cpu_pct": 6.469453463220504
+  },
+  {
+    "group": "indexed",
+    "clients": 2,
+    "qps": 1473.0968145343772,
+    "p50_ms": 1.3418700000000001,
+    "p95_ms": 1.952597,
+    "guest_cpu_pct": 52.30263157894737,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 33.62659964818464,
+    "driver_cpu_pct": 13.379701091360731
+  },
+  {
+    "group": "indexed",
+    "clients": 4,
+    "qps": 2442.8991294361563,
+    "p50_ms": 1.3410715,
+    "p95_ms": 3.818369,
+    "guest_cpu_pct": 55.18394648829432,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 25.043511474985745,
+    "driver_cpu_pct": 25.51717951874703
+  },
+  {
+    "group": "indexed",
+    "clients": 8,
+    "qps": 1407.0087234856883,
+    "p50_ms": 4.644304999999999,
+    "p95_ms": 11.845659,
+    "guest_cpu_pct": 48.717948717948715,
+    "guest_iowait_pct": 0.0,
+    "mysqld_cpu_pct": 15.286105516385042,
+    "driver_cpu_pct": 31.216385725153945
+  }
+]
