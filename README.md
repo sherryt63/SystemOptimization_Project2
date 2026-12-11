@@ -28,9 +28,13 @@
 
 **目录说明。** 按第 3 节克隆仓库并通过 Git LFS 下载镜像和原始数据后，即可获得复现所需文件。仓库根目录包含 `README.md`、`reproduce.sh`、`compose.disk.yaml` 和各实验子目录，后续命令在该目录执行。新测量结果写入 `results/`，作者实测记录保存在 `evidence/results/`。
 
+
+
 ## 2. 环境与前置条件
 
 ### 2.1 原实验环境
+
+​     实验报告PDF里呈现的实验是作者在如下所示环境实现的：
 
 | 配置项 | 原实验配置 |
 | --- | --- |
@@ -48,7 +52,7 @@
 | PyMySQL | 1.1.1，随仓库提供 |
 | 样本重建依赖 | pyarrow 20.0.0，仅重新抽样时安装 |
 
-### 2.2 在自己的设备上准备什么
+### 2.2 复现需要准备的内容
 
 | 条件 | 准备方式或检查要点 |
 | --- | --- |
@@ -130,6 +134,8 @@ free -h
 
 Docker 应同时显示 Client 和 Server，Compose 应显示 v2 版本。`nproc` 初始应为 `2`。Ubuntu 显示的可用物理内存总量可能略小于 VMware 配置的 8 GiB。
 
+
+
 ## 3. 从 GitHub 获取项目
 
 ### 3.1 安装 Git 与 Git LFS
@@ -186,6 +192,8 @@ df -h .
 
 根目录应包含 `reproduce.sh`、`compose.disk.yaml`、`taxi-pilot/`、`taxi-vcpu/`、`taxi-storage-pilot/`、`data/`、`evidence/` 和镜像归档。文件系统应为 ext4，实际设备名可以与原机不同。到此已完成项目获取，可继续核验证据并初始化实验。
 
+
+
 ## 4. 核验作者已有的证据
 
 这一步读取仓库中作者实测的记录并重算汇总。在完成第 3 节下载后执行：
@@ -197,6 +205,8 @@ python3 review_vcpu.py --results evidence/results
 ```
 
 第一条预期报告四个批次通过检查，并显示 `196608 verified requests`。第二条输出两次对照的 QPS 比值，并重写 `evidence/results/vcpu-four-runs.csv` 汇总文件。逐请求原始记录可供再次核算。
+
+
 
 ## 5. 重新执行实验
 
@@ -350,6 +360,8 @@ sudo docker compose -f compose.disk.yaml stop
 sudo docker compose -f compose.disk.yaml up -d --wait --wait-timeout 180
 ```
 
+
+
 ## 6. 从原始数据重建样本
 
 第 5 节直接使用仓库中的 `taxi-pilot/pilot.sql.gz`。如需从原始行程重新生成同一份样本，先确认第 3.3 节的 Parquet 校验通过，再在该仓库内创建 Python 环境并执行：
@@ -373,6 +385,8 @@ gzip -dc taxi-pilot/pilot.sql.gz | sha256sum
 ```text
 893e224e0e9614b0a3825025ba1e24187a0e896e41e7cb736db6a8bab48872f4
 ```
+
+
 
 ## 7. 查看仓库证据与本机测量结果
 
@@ -411,6 +425,8 @@ find results -maxdepth 2 -type f | head -n 20
 
 每轮 P50 是中位数；P95 是耗时排序后的第 ceil(0.95×样本数) 项。并发汇总表中，每个条件的 QPS、P95 和 CPU 用量分别取三个轮次的中位数。
 
+
+
 ## 8. 常见问题
 
 | 提示或现象 | 检查与处理 |
@@ -432,8 +448,3 @@ cd "$HOME/taxi-repro"
 sudo docker compose -f compose.disk.yaml logs --tail 80 db
 ```
 
-## 9. AI 辅助及交付说明
-
-Codex 用于辅助编写脚本、复核测量结果和整理报告草稿。实际性能测量在作者的 Ubuntu 虚拟机上执行，逐请求结果已提交到仓库的 `evidence/results/`。接收者使用仓库中的确定性代码、指定版本的 MySQL 和 Python 依赖进行复现，无需调用 AI 模型或配置 API 密钥。
-
-实验材料通过 GitHub 仓库提交，PDF 报告位于仓库根目录的 `MySQL出租车查询优化研究报告.pdf`。源码、配置、驱动许可证、原始数据和作者实测证据均按第 1 节的结构保存在仓库中。接收者运行第 5 节后，在本地生成 `mysql-root-password`、`var/mysql-disk/` 和 `results/`；这些路径由 .gitignore 排除，用于本机继续实验与分析。
