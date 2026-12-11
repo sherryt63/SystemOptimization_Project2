@@ -2,11 +2,11 @@
 
 ## 1. 提交文件及用途
 
-实验报告提交为 **PDF 文件**。下表中的路径以完整交付包解压后的项目根目录为基准。请保留目录结构，后续命令均在该目录运行。
+实验报告提交为 **PDF 文件**。下表中的路径以从 GitHub 克隆得到的仓库根目录为基准。请保留目录结构，后续命令均在该目录运行。
 
 | 文件名或目录 | 对应作业材料 | 在实验中的功能 |
 | --- | --- | --- |
-| `研究报告.pdf` | 研究报告 | 介绍研究意义、实验方法、实验结果、相关工作对照和结论 |
+| `MySQL出租车查询优化研究报告.pdf` | 研究报告 | 介绍研究意义、实验方法、实验结果、相关工作对照和结论 |
 | `README.md` | 环境清单、复现说明 | 本指南，说明配置、执行顺序、命令和预期结果 |
 | `compose.disk.yaml` | 环境与配置 | 定义 MySQL 容器、磁盘数据目录、密码读取方式及健康检查 |
 | `reproduce.sh` | 复现脚本 | 统一入口，调用初始化、存储实验、并发实验及汇总程序 |
@@ -26,29 +26,7 @@
 | `verify_evidence.py` | 源代码、核验脚本 | 从逐请求记录核对查询顺序、返回计数和延迟分位数 |
 | `evidence/results/` | 原始、中间与结果数据 | 作者实测证据，各类文件的作用见第 7 节 |
 
-**目录说明。** 按下一节的 Git 与 Git LFS 命令克隆仓库并下载数据后，即可获得本实验所需的源码、配置、依赖和数据文件。仓库根目录中包含 `README.md`、`reproduce.sh`、`compose.disk.yaml` 以及各实验子目录，后续命令均在该根目录执行。重新运行实验产生的结果写入 `results/`，作者原实验的测量记录保存在 `evidence/results/`，可用于核验与对照。
-
-## 从 GitHub 获取完整材料
-
-仓库中的 MySQL 镜像与原始 Parquet 使用 Git LFS 保存。在 Ubuntu 中安装 Git LFS，并克隆仓库：
-
-```bash
-sudo apt update
-sudo apt install -y git git-lfs
-git lfs install
-git clone https://github.com/sherryt63/SystemOptimization_Project2.git "$HOME/taxi-repro"
-cd "$HOME/taxi-repro"
-git lfs pull
-git lfs ls-files
-```
-
-该路径直接得到后文所需的项目根目录，可跳过第 3 节的 ZIP 复制与解压，进入第 4 节。核验镜像文件是否完整：
-
-```bash
-echo 'bdda3f4a96aa9f8bd35cbe48cfaa47a4e909d3962f3b4b1f8ebacc80543d1ae4  mysql-8.4-linux-amd64.tar' | sha256sum -c -
-```
-
-如校验失败，先检查 Git LFS 下载是否成功。实验报告 PDF 将在定稿后补充到仓库。
+**目录说明。** 按第 3 节克隆仓库并通过 Git LFS 下载镜像和原始数据后，即可获得复现所需文件。仓库根目录包含 `README.md`、`reproduce.sh`、`compose.disk.yaml` 和各实验子目录，后续命令在该目录执行。新测量结果写入 `results/`，作者实测记录保存在 `evidence/results/`。
 
 ## 2. 环境与前置条件
 
@@ -64,10 +42,10 @@ echo 'bdda3f4a96aa9f8bd35cbe48cfaa47a4e909d3962f3b4b1f8ebacc80543d1ae4  mysql-8.
 | 主实验数据目录 | 原机 /dev/sda3 上的 ext4 |
 | Docker Engine | 29.1.3 |
 | Docker Compose | 2.40.3 |
-| MySQL | 8.4.13，由随包镜像提供 |
+| MySQL | 8.4.13，由仓库中的离线镜像提供 |
 | InnoDB 缓冲池 | 128 MiB |
 | Python | 3.10.12 |
-| PyMySQL | 1.1.1，随包提供 |
+| PyMySQL | 1.1.1，随仓库提供 |
 | 样本重建依赖 | pyarrow 20.0.0，仅重新抽样时安装 |
 
 ### 2.2 在自己的设备上准备什么
@@ -82,7 +60,7 @@ echo 'bdda3f4a96aa9f8bd35cbe48cfaa47a4e909d3962f3b4b1f8ebacc80543d1ae4  mysql-8.
 | Compose | 建议使用原实验的 2.40.3 或兼容版本；存储实验需要支持 `!override` 语法 |
 | 基础工具 | Python 3.10 或更高版本、Bash、openssl、gzip、sha256sum、findmnt |
 | 存储空间 | 项目放在 Ubuntu 的 ext4 文件系统，建议预留至少 5 GiB；宿主机的虚拟磁盘所在分区也需要空闲空间 |
-| 网络 | 基础软件安装和可选的 pyarrow 安装需要联网；MySQL 镜像、样本和数据库驱动均随包提供 |
+| 网络 | 基础软件安装和可选的 pyarrow 安装需要联网；MySQL 镜像、样本和数据库驱动均随仓库提供 |
 | 实验控制 | 不同核数下保持数据、索引、内存和并发参数相同，宿主机电源模式一致，尽量保持后台负载稳定 |
 
 基础工具可在 **Ubuntu 终端**安装：
@@ -92,13 +70,54 @@ sudo apt update
 sudo apt install -y python3 openssl gzip coreutils util-linux
 ```
 
-尚未安装 Docker Engine 和 Compose 的设备，可参照 Docker 官方 Ubuntu 安装说明准备这两个组件。来源地址为：
+**首次安装 Docker Engine 和 Compose。** 以下步骤适用于尚未安装 Docker 的 Ubuntu 22.04 虚拟机，需要能够访问 Ubuntu 软件源和 Docker 官方软件源。所有命令均在 Ubuntu 终端中执行。
 
-```text
-https://docs.docker.com/engine/install/ubuntu/
+如果已经安装 Docker，先执行 `sudo docker version` 和 `sudo docker compose version`。两条命令均成功且 Compose 支持本实验配置时，可直接进入后面的环境检查。
+
+**第 1 步，安装证书与下载工具，并导入 Docker 官方签名密钥。**
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo /usr/bin/curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 ```
 
-已有 Docker 的设备运行以下检查：
+**第 2 步，添加 Docker 官方 APT 软件源。** 请完整复制下面的代码块，包括最后一行 `EOF`。命令会自动读取 Ubuntu 发行版代号和处理器架构。
+
+```bash
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+```
+
+**第 3 步，安装 Docker Engine、命令行工具、容器运行时、Buildx 和 Compose 插件。**
+
+```bash
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+其中 `docker-compose-plugin` 提供本实验使用的 `docker compose` 命令。上述步骤安装官方软件源当时提供的稳定版本，版本号可能与第 2.1 节记录的原实验版本不同，请保留自己设备的版本信息。
+
+**第 4 步，启动 Docker、设置开机启动并检查安装结果。**
+
+```bash
+sudo systemctl enable --now docker
+sudo systemctl is-active docker
+sudo docker version
+sudo docker compose version
+```
+
+预期服务状态为 `active`，`docker version` 同时显示 Client 和 Server 信息，Compose 显示版本号。若某步报错，先处理该步错误再继续。后续初始化会用仓库中的离线镜像验证容器运行。
+
+**安装完成后，或已有 Docker 的设备，统一运行以下环境检查。**
 
 ```bash
 sudo systemctl start docker
@@ -111,41 +130,65 @@ free -h
 
 Docker 应同时显示 Client 和 Server，Compose 应显示 v2 版本。`nproc` 初始应为 `2`。Ubuntu 显示的可用物理内存总量可能略小于 VMware 配置的 8 GiB。
 
-## 3. 复制交付包并解压
+## 3. 从 GitHub 获取项目
 
-### 3.1 将文件放入 Ubuntu
+### 3.1 安装 Git 与 Git LFS
 
-把 `MySQL出租车查询优化-交付包.zip` 复制到 Ubuntu，可通过 VMware 共享文件夹、文件拖放或已经配置好的 SSH 传输。
-
-如使用 Windows PowerShell 的 scp，下面以用户名 `sherry`、IP `192.168.152.129` 为例。请替换成自己的 Windows 文件路径、Ubuntu 用户名和 IP。Ubuntu IP 可在 Ubuntu 终端执行 `hostname -I` 查看。
-
-```powershell
-scp.exe "C:\研究生\研一\系统优化\MySQL出租车查询优化-交付包.zip" sherry@192.168.152.129:/home/sherry/
-```
-
-### 3.2 在 Ubuntu 解压
-
-从此处开始，所有 bash 命令都在 **Ubuntu 终端**执行。先查找收到的文件：
+从本节开始，所有命令都在 **Ubuntu 虚拟机的终端**执行。先完成第 2 节的基础环境准备，再安装用于下载项目的工具：
 
 ```bash
-find "$HOME" -maxdepth 3 -type f -name '*交付包.zip' 2>/dev/null
+sudo apt update
+sudo apt install -y git git-lfs
+git lfs install
+git --version
+git lfs version
 ```
 
-假设文件位于 `$HOME/MySQL出租车查询优化-交付包.zip`，执行下列命令。如果文件在“下载”目录，请相应替换第一条命令的压缩包路径。
+仓库使用 Git 保存源码、配置和实测记录，使用 Git LFS 保存 MySQL 镜像和原始 Parquet 数据。后面的镜像与数据校验用于确认下载到了完整文件。
+
+### 3.2 克隆仓库并下载大文件
+
+下面统一把项目放在 Ubuntu 的 `$HOME/taxi-repro`。首次克隆时使用尚未存在的目录：
 
 ```bash
-python3 -m zipfile -e "$HOME/MySQL出租车查询优化-交付包.zip" "$HOME/taxi-repro"
+git clone https://github.com/sherryt63/SystemOptimization_Project2.git "$HOME/taxi-repro"
+cd "$HOME/taxi-repro"
+git lfs pull
+git lfs ls-files
+git rev-parse HEAD
+```
+
+`git lfs ls-files` 应列出 `mysql-8.4-linux-amd64.tar` 和 `data/yellow_tripdata_2024-01.parquet`。`git rev-parse HEAD` 输出此次使用的源码提交编号，复现记录中可保留该编号。
+
+如果已经按本指南克隆过同一仓库，进入该目录继续下载大文件即可：
+
+```bash
+cd "$HOME/taxi-repro"
+git remote get-url origin
+git lfs pull
+```
+
+确认 origin 指向本项目仓库。尚未开始测量时，可从第 3.3 节继续；已运行过的实例与结果会保留在该目录中，重复测量时按第 5.7 节选择正确批次。
+
+### 3.3 检查目录、文件完整性与磁盘
+
+```bash
 cd "$HOME/taxi-repro"
 ls
+git lfs fsck
+echo 'bdda3f4a96aa9f8bd35cbe48cfaa47a4e909d3962f3b4b1f8ebacc80543d1ae4  mysql-8.4-linux-amd64.tar' | sha256sum -c -
+echo 'c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510  data/yellow_tripdata_2024-01.parquet' | sha256sum -c -
 findmnt -T "$PWD" -o TARGET,SOURCE,FSTYPE
 df -h .
 ```
 
-使用新的 `taxi-repro` 目录，以便从空数据库开始实验。目录名使用小写英文字母和连字符，便于 Compose 识别。应能看到 `reproduce.sh`、`compose.disk.yaml`、`taxi-pilot/`、`taxi-vcpu/`、`evidence/` 及镜像归档。文件系统应为 ext4，设备名可与原机不同。
+两条 SHA256 校验均应成功。若读到的是很小的 LFS 指针文件，校验会失败，先解决 LFS 下载问题再继续。镜像归档约 220 MiB，原始 Parquet 约 48 MiB。
+
+根目录应包含 `reproduce.sh`、`compose.disk.yaml`、`taxi-pilot/`、`taxi-vcpu/`、`taxi-storage-pilot/`、`data/`、`evidence/` 和镜像归档。文件系统应为 ext4，实际设备名可以与原机不同。到此已完成项目获取，可继续核验证据并初始化实验。
 
 ## 4. 核验作者已有的证据
 
-这一步读取包内作者原有的测量记录并重算汇总：
+这一步读取仓库中作者实测的记录并重算汇总。在完成第 3 节下载后执行：
 
 ```bash
 cd "$HOME/taxi-repro"
@@ -159,7 +202,7 @@ python3 review_vcpu.py --results evidence/results
 
 ### 5.1 初始化与索引实验
 
-先确认 VMware 为 **2 vCPU、8 GiB 内存**，然后运行：
+完成第 4 节核验后，先确认 VMware 为 **2 vCPU、8 GiB 内存**，并已进入第 3 节克隆的仓库，再运行：
 
 ```bash
 cd "$HOME/taxi-repro"
@@ -167,7 +210,7 @@ nproc
 bash reproduce.sh setup
 ```
 
-输入 Ubuntu sudo 密码。程序依次校验并导入镜像、生成随机数据库密码、启动 MySQL、导入样本、创建索引副本并执行对照。
+输入 Ubuntu sudo 密码。程序使用第 3 节通过 Git LFS 下载的镜像归档，依次校验并导入镜像、生成本机随机数据库密码、启动 MySQL、导入仓库中的 SQL 样本、创建索引副本并执行对照。成功结束后再继续后面的存储和并发实验。
 
 | 检查项 | 预期结果 |
 | --- | --- |
@@ -186,7 +229,7 @@ bash reproduce.sh setup
 
 ### 5.2 补充存储实验
 
-保持 2 vCPU 以及相同内存配置，执行：
+完成第 5.1 节后，保持 2 vCPU 以及相同内存配置，执行：
 
 ```bash
 cd "$HOME/taxi-repro"
@@ -205,7 +248,7 @@ nproc
 bash reproduce.sh cpu2
 ```
 
-确认 `nproc` 为 `2`。程序测量有无联合索引与 1、2、4、8 并发的组合，每个条件自动重复 3 轮。每轮正式请求总数为 2,048 次，由全部客户端共同完成。
+在执行压测命令前确认 `nproc` 为 `2`。程序测量有无联合索引与 1、2、4、8 并发的组合，每个条件自动重复 3 轮。每轮正式请求总数为 2,048 次，由全部客户端共同完成。
 
 等到出现 `Completed results/vcpu2-...`，记录目录名，再正常关机：
 
@@ -215,7 +258,7 @@ sudo poweroff
 
 ### 5.4 原实验第二步：4 vCPU
 
-等待 Ubuntu 完全关机，在 VMware 的“编辑虚拟机设置 → 硬件 → 处理器”中设置：
+项目文件位于虚拟磁盘中，后续启动沿用同一仓库目录。等待 Ubuntu 完全关机，在 VMware 的“编辑虚拟机设置 → 硬件 → 处理器”中设置：
 
 | 参数 | 设置值 |
 | --- | --- |
@@ -232,7 +275,7 @@ nproc
 bash reproduce.sh cpu4
 ```
 
-确认 `nproc` 为 `4`，等到 `Completed results/vcpu4-...` 并记录目录名。
+在运行压测命令前确认 `nproc` 为 `4`，等到 `Completed results/vcpu4-...` 并记录目录名。
 
 ### 5.5 反向复测第一步：保持 4 vCPU
 
@@ -266,7 +309,7 @@ nproc
 bash reproduce.sh cpu2
 ```
 
-确认 `nproc` 为 `2`，等待 Completed。至此，共完成 **2→4→4→2 vCPU** 四次运行。每次包含 8 个条件各 3 轮，合计 96 个条件轮次、196,608 次正式请求；每轮另外执行 16 种查询各一次预热。
+在运行压测命令前确认 `nproc` 为 `2`，等待 Completed。至此，共完成 **2→4→4→2 vCPU** 四次运行。每次包含 8 个条件各 3 轮，合计 96 个条件轮次、196,608 次正式请求；每轮另外执行 16 种查询各一次预热。
 
 ### 5.7 汇总原实验与复测
 
@@ -278,10 +321,16 @@ cat results/vcpu-four-runs.csv
 
 该入口要求 `results/` 中恰有两次完整的 2 vCPU 和两次完整的 4 vCPU 运行。它按各核数的运行先后，将第一次 2 核与第一次 4 核配对，第二次 2 核与第二次 4 核配对；第二次对照实际上先运行 4 核再运行 2 核。
 
-如果已有更多运行批次，手动选择四个目录。下面使用原实验目录名作为示例，执行时替换为自己记录的名称：
+如果已有更多运行批次，列出已完成的目录，再输入自己要比较的四个目录名。输入形式为 `vcpu2-...` 或 `vcpu4-...`，与各次 Completed 输出一致：
 
 ```bash
-python3 review_vcpu.py --first2 vcpu2-sw7d570j --first4 vcpu4-_na9yuen --new2 vcpu2-c9we569q --new4 vcpu4-m4_h2t8p
+cd "$HOME/taxi-repro"
+find results -maxdepth 2 -type f -name summary.json
+read -r -p "首次 2 vCPU 的目录名：" first2
+read -r -p "首次 4 vCPU 的目录名：" first4
+read -r -p "复测 2 vCPU 的目录名：" new2
+read -r -p "复测 4 vCPU 的目录名：" new4
+python3 review_vcpu.py --first2 "$first2" --first4 "$first4" --new2 "$new2" --new4 "$new4"
 ```
 
 `QPS ratio(4/2)` 是相同索引状态、相同并发数下 4 vCPU QPS 除以 2 vCPU QPS。大于 1 表示扩核后吞吐提高，小于 1 表示下降。结合 P95、MySQL CPU 用量和客户端 CPU 用量分析，记录自己设备上的实测结论。
@@ -303,7 +352,7 @@ sudo docker compose -f compose.disk.yaml up -d --wait --wait-timeout 180
 
 ## 6. 从原始数据重建样本
 
-第 5 节可以直接使用随包的样本。若需要核验抽样过程，在 Ubuntu 中执行：
+第 5 节直接使用仓库中的 `taxi-pilot/pilot.sql.gz`。如需从原始行程重新生成同一份样本，先确认第 3.3 节的 Parquet 校验通过，再在该仓库内创建 Python 环境并执行：
 
 ```bash
 cd "$HOME/taxi-repro"
@@ -313,7 +362,7 @@ python3 -m venv .venv-sample
 .venv-sample/bin/python taxi-pilot/make_sample.py data/yellow_tripdata_2024-01.parquet
 ```
 
-预期输出包含 `source_rows=2964624 pilot_rows=98821 query_matches=1076`。该步骤会重建 `taxi-pilot/pilot.sql.gz`，随后检查解压后的 SQL 哈希：
+预期输出包含 `source_rows=2964624 pilot_rows=98821 query_matches=1076`。该步骤会重建本地 `taxi-pilot/pilot.sql.gz`，随后检查 gzip 解压后的 SQL 内容哈希：
 
 ```bash
 gzip -dc taxi-pilot/pilot.sql.gz | sha256sum
@@ -325,7 +374,17 @@ gzip -dc taxi-pilot/pilot.sql.gz | sha256sum
 893e224e0e9614b0a3825025ba1e24187a0e896e41e7cb736db6a8bab48872f4
 ```
 
-## 7. 原始、中间与结果文件的查看方法
+## 7. 查看仓库证据与本机测量结果
+
+所有路径以 `$HOME/taxi-repro` 为基准。`evidence/results/` 是克隆时获得的作者证据；`results/` 在本机执行实验后生成。可运行以下命令查看已有文件：
+
+```bash
+cd "$HOME/taxi-repro"
+find evidence/results -maxdepth 2 -type f | head -n 20
+find results -maxdepth 2 -type f | head -n 20
+```
+
+第二条 find 命令在第 5 节运行后使用。
 
 | 相对路径或文件名 | 内容及用途 |
 | --- | --- |
@@ -356,13 +415,14 @@ gzip -dc taxi-pilot/pilot.sql.gz | sha256sum
 
 | 提示或现象 | 检查与处理 |
 | --- | --- |
-| 找不到 reproduce.sh | 执行 `pwd`、`ls`，进入完整包的项目根目录 |
+| 找不到 reproduce.sh | 执行 `cd "$HOME/taxi-repro"` 和 `ls`，进入第 3 节克隆的仓库根目录 |
+| Git LFS 文件缺失或校验失败 | 在仓库根目录执行 `git lfs install`、`git lfs pull` 和第 3.3 节校验，确认能够连接 GitHub 的 LFS 服务 |
 | Docker 无法连接服务 | 执行 `sudo systemctl start docker`，再检查 `sudo docker version` |
 | Compose 不识别 !override | 检查 `sudo docker compose version`，使用原实验版本或支持该语法的版本 |
 | Expected 2/4 online/available vCPUs | 检查 `nproc`、`lscpu`，正常关机修改 VMware 核数后再启动 |
 | Expected the ext4 disk instance | 用 `findmnt -T "$PWD" -o TARGET,SOURCE,FSTYPE` 检查，项目应放在 Ubuntu ext4 上 |
 | MySQL 健康检查超时 | 查看下面的容器日志和磁盘空间，处理初始化错误后重跑 |
-| 样本哈希或计数校验失败 | 检查传输完整性及样本版本，保留报错和已有记录进行定位 |
+| 样本哈希或计数校验失败 | 重做第 3.3 节校验并核对样本版本，保留报错和已有记录进行定位 |
 | 与报告耗时不一致 | 核对环境、正确性和执行计划，再比较本机同批对照；宿主机与调度会影响绝对性能 |
 
 MySQL 日志检查命令：
@@ -374,6 +434,6 @@ sudo docker compose -f compose.disk.yaml logs --tail 80 db
 
 ## 9. AI 辅助及交付说明
 
-Codex 用于辅助编写脚本、复核测量结果和整理报告草稿。实际性能测量在作者的 Ubuntu 虚拟机上执行，逐请求结果已随包保存。接收者使用本包确定性代码、指定版本的 MySQL 和 Python 依赖进行复现，无需调用 AI 模型或配置 API 密钥。
+Codex 用于辅助编写脚本、复核测量结果和整理报告草稿。实际性能测量在作者的 Ubuntu 虚拟机上执行，逐请求结果已提交到仓库的 `evidence/results/`。接收者使用仓库中的确定性代码、指定版本的 MySQL 和 Python 依赖进行复现，无需调用 AI 模型或配置 API 密钥。
 
-发布交付包时放入定稿的 `研究报告.pdf`，并保留本指南、源码、环境配置、依赖许可证、原始数据和实测证据。项目运行生成的 `mysql-root-password` 和 `var/mysql-disk/` 供本机后续实验使用；接收者通过初始化生成自己的密码与数据库。发布前确认 PDF 内容与最终定稿一致。
+实验材料通过 GitHub 仓库提交，PDF 报告位于仓库根目录的 `MySQL出租车查询优化研究报告.pdf`。源码、配置、驱动许可证、原始数据和作者实测证据均按第 1 节的结构保存在仓库中。接收者运行第 5 节后，在本地生成 `mysql-root-password`、`var/mysql-disk/` 和 `results/`；这些路径由 .gitignore 排除，用于本机继续实验与分析。
