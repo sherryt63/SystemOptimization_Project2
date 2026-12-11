@@ -26,7 +26,7 @@
 | `verify_evidence.py` | 源代码、核验脚本 | 从逐请求记录核对查询顺序、返回计数和延迟分位数 |
 | `evidence/results/` | 原始、中间与结果数据 | 作者实测证据，各类文件的作用见第 7 节 |
 
-**目录说明。** 作者工作区中的本文件位于 `taxi-handoff/`，该文件夹存放复现配置和说明。接收者应使用完整交付包。解压后，`README.md`、`reproduce.sh`、`compose.disk.yaml` 与上述数据和程序在同一个项目根目录。新测量结果写入 `results/`，作者原有结果位于 `evidence/results/`。
+**目录说明。** 按下一节的 Git 与 Git LFS 命令克隆仓库并下载数据后，即可获得本实验所需的源码、配置、依赖和数据文件。仓库根目录中包含 `README.md`、`reproduce.sh`、`compose.disk.yaml` 以及各实验子目录，后续命令均在该根目录执行。重新运行实验产生的结果写入 `results/`，作者原实验的测量记录保存在 `evidence/results/`，可用于核验与对照。
 
 ## 从 GitHub 获取完整材料
 
