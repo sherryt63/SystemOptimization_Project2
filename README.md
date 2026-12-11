@@ -28,6 +28,28 @@
 
 **目录说明。** 作者工作区中的本文件位于 `taxi-handoff/`，该文件夹存放复现配置和说明。接收者应使用完整交付包。解压后，`README.md`、`reproduce.sh`、`compose.disk.yaml` 与上述数据和程序在同一个项目根目录。新测量结果写入 `results/`，作者原有结果位于 `evidence/results/`。
 
+## 从 GitHub 获取完整材料
+
+仓库中的 MySQL 镜像与原始 Parquet 使用 Git LFS 保存。在 Ubuntu 中安装 Git LFS，并克隆仓库：
+
+```bash
+sudo apt update
+sudo apt install -y git git-lfs
+git lfs install
+git clone https://github.com/sherryt63/SystemOptimization_Project2.git "$HOME/taxi-repro"
+cd "$HOME/taxi-repro"
+git lfs pull
+git lfs ls-files
+```
+
+该路径直接得到后文所需的项目根目录，可跳过第 3 节的 ZIP 复制与解压，进入第 4 节。核验镜像文件是否完整：
+
+```bash
+echo 'bdda3f4a96aa9f8bd35cbe48cfaa47a4e909d3962f3b4b1f8ebacc80543d1ae4  mysql-8.4-linux-amd64.tar' | sha256sum -c -
+```
+
+如校验失败，先检查 Git LFS 下载是否成功。实验报告 PDF 将在定稿后补充到仓库。
+
 ## 2. 环境与前置条件
 
 ### 2.1 原实验环境
